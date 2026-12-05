@@ -1,8 +1,10 @@
 # Radiotherapy Fractionation Optimization (SYDE/BME 411 Final Project)
 
-Chooses 30 daily radiation doses that minimize surviving tumour cells (report Eq. 7) under an organ-at-risk BED budget (Eq. 8). It solves the problem with **SQP** (SciPy SLSQP, 5 starts) and a **GA** (PyGAD, 10 seeds) for a fast-growing and a slow-growing tumour, then builds the report's tables and figures.
+Chooses 30 daily radiation doses that minimize surviving tumour cells (report Eq. 7) under an organ-at-risk BED budget (Eq. 8). It solves the problem with **SQP** (SciPy SLSQP, 5 starts) and a **GA** (PyGAD, 10 seeds) for a fast-growing and a slow-growing tumour, then builds the report's tables and figures. This `docs/` folder also holds the [report](SYDE_411_Final_Project_Preimplementation.pdf) and the [implementation spec](SPEC_radiotherapy_fractionation.md).
 
 ## Run
+
+Run from the repository root (all paths below are relative to it).
 
 ```bash
 py -3.15 -m venv .venv && .venv\Scripts\activate && pip install -r requirements.txt
@@ -11,7 +13,7 @@ pytest && python experiments/run_all.py && python analysis/make_figures.py   # ~
 
 **Data flow:** `run_all.py` → `results/{fast,slow}.json` (raw) → `make_figures.py` → `summary/` (figures + readable CSVs) and `tables/` (LaTeX)
 
-**For the team:** start at [`summary/report_info.md`](summary/report_info.md), a plain-language guide to the results and the remaining report sections (hand-written; reruns do not overwrite it).
+**For the team:** start at [`summary/report_info.md`](../summary/report_info.md), a plain-language guide to the results and the remaining report sections (hand-written; reruns do not overwrite it).
 
 ## Architecture
 
