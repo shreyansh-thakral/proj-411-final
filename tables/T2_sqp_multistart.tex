@@ -1,0 +1,20 @@
+\begin{table}
+\caption{SQP (SLSQP) from five different starting schedules.}
+\label{tab:T2_sqp_multistart}
+\begin{tabular}{llrrrrrll}
+\toprule
+Tumour & Start & Initial Y & Final Y & Iterations & nfev & njev & Max |d - d_best| (Gy) & Exit message \\
+\midrule
+fast & flat & 26.0294 & 25.4110 & 24 & 25 & 23 & 1.4e-06 & Optimization terminated successfully \\
+fast & rising & 25.8942 & 25.4110 & 28 & 28 & 24 & 8.9e-07 & Optimization terminated successfully \\
+fast & falling & 30.3201 & 25.4110 & 31 & 33 & 27 & 1.5e-06 & Optimization terminated successfully \\
+fast & random & 27.9908 & 25.4110 & 21 & 22 & 21 & 5.7e-06 & Optimization terminated successfully \\
+fast & spike & 45.8928 & 25.4110 & 27 & 23 & 23 & 0.0e+00 & Optimization terminated successfully \\
+slow & flat & -18.9844 & -18.9998 & 14 & 10 & 10 & 1.2e-06 & Positive directional derivative for linesearch \\
+slow & rising & -17.0940 & -18.9998 & 20 & 40 & 19 & 1.4e-06 & Optimization terminated successfully \\
+slow & falling & -16.3701 & -18.9998 & 19 & 15 & 15 & 0.0e+00 & Positive directional derivative for linesearch \\
+slow & random & -16.5375 & -18.9998 & 21 & 18 & 17 & 1.1e-06 & Optimization terminated successfully \\
+slow & spike & 2.5640 & -18.9998 & 21 & 25 & 17 & 2.1e-06 & Optimization terminated successfully \\
+\bottomrule
+\end{tabular}
+\end{table}

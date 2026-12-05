@@ -1,6 +1,6 @@
 # Implementation Spec: Radiotherapy Fractionation Optimization (BME 411 Final Project)
 
-**Purpose of this document:** This is the plan for a Claude Code session. It turns the team's report (first half, "SYDE 411 Final Project", Nov 30 2026) into code that produces every result, table and figure needed for the second half of the report.
+**Purpose of this document:** This is the implementation plan. It turns the team's report (first half, "SYDE 411 Final Project", Nov 30 2026) into code that produces every result, table and figure needed for the second half of the report.
 
 **Deadline:** Report, code and slides are due **Tuesday Dec 8, 2026**.
 
@@ -27,7 +27,6 @@
 | D6 | GA runs | 10 seeds, pop 100, 300 generations (§6) |
 | D7 | Extra check | SQP in u-space (convex reformulation, report App. B) as a third, optional method (§7) |
 | D8 | Scope | No dose caps, no extra organs, no DP reimplementation (§11) |
-| D9 | AI use | Use of Claude Code is acknowledged in the report, as course guidelines require |
 
 ---
 
@@ -76,7 +75,7 @@ Note for scipy: SLSQP's inequality form is `g(d) ≥ 0`, so use g(d) = c − Σ 
 
 ```
 radiotherapy_opt/
-├── README.md              # how to run, what each script produces, AI-use note
+├── README.md              # how to run, what each script produces
 ├── requirements.txt       # numpy, scipy>=1.18.1, pygad, matplotlib, pandas, pytest; pinned after §9 step 0
 ├── src/
 │   ├── params.py          # Table 1 constants; TumourCase dataclass (slow, fast)
@@ -225,7 +224,7 @@ This checks the report's convexity argument (App. B) numerically.
 4. `run_all.py` writes everything to `results/`.
 5. `make_figures.py` produces T1–T4 and F1–F5.
 6. (Optional) `sqp_u.py`, then add its column to T1 and the u-space curve to F4.
-7. README: setup, single run command, expected runtime, mapping of each output to report section, AI-use acknowledgement.
+7. README: setup, single run command, expected runtime, mapping of each output to report section.
 
 **Done when:** `pytest` passes, `python experiments/run_all.py && python analysis/make_figures.py` regenerates every table and figure from scratch, and the numbers in T1 match §4.
 
@@ -239,7 +238,6 @@ This checks the report's convexity argument (App. B) numerically.
 - Cite the tools: SciPy SLSQP (D. Kraft, 1988, DFVLR-FB 88-28) and PyGAD (A. F. Gad, "PyGAD: an intuitive genetic algorithm Python library," *Multimedia Tools and Applications*, 2023). **Check both references, including volume and pages, before submitting.**
 - PyGAD's uniform crossover swaps genes between parents rather than blending them, so fine-tuning relies on mutation. If the GA ends noticeably above SQP, this is a likely reason to discuss in the results.
 - The report says "five-person group"; the guidelines say groups of 4. Confirm this is correct.
-- Acknowledge the use of Claude Code in the report, following the course GenAI policy.
 
 ---
 

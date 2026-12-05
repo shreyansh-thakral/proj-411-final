@@ -1,0 +1,19 @@
+\begin{table}
+\caption{Headline results per tumour. Runtime and function evaluations are means per run (SQP: over 5 starts; GA: over 10 seeds).}
+\label{tab:T1_headline}
+\begin{tabular}{lllrrrr}
+\toprule
+Tumour & Method & Y & Sum BED_O (Gy) & Min dose (Gy) & Mean runtime (s) & Mean function evals \\
+\midrule
+fast & Standard 2 Gy x 30 & 26.0294 & 61.6000 & 2.0000 & NaN & NaN \\
+fast & DP benchmark (paper) & 25.41 & NaN & NaN & NaN & NaN \\
+fast & SQP (best of 5 starts) & 25.4110 & 61.6000 & 1.1170 & 0.0019 & 26.2000 \\
+fast & GA (best of 10 seeds) & 25.4132 & 61.6000 & 1.0774 & 1.1325 & 29500.0000 \\
+fast & GA (mean +/- std, 10 seeds) & 25.4136 +/- 0.0006 & NaN & NaN & NaN & NaN \\
+slow & Standard 2 Gy x 30 & -18.9844 & 61.6000 & 2.0000 & NaN & NaN \\
+slow & SQP (best of 5 starts) & -18.9998 & 61.6000 & 1.8563 & 0.0015 & 21.6000 \\
+slow & GA (best of 10 seeds) & -18.9980 & 61.6000 & 1.8839 & 1.1300 & 29500.0000 \\
+slow & GA (mean +/- std, 10 seeds) & -18.9969 +/- 0.0008 & NaN & NaN & NaN & NaN \\
+\bottomrule
+\end{tabular}
+\end{table}
