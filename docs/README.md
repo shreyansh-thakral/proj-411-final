@@ -44,3 +44,5 @@ Figures (PDF + PNG) and readable CSVs are in `summary/`; LaTeX tables are in `ta
 | F4 `F4_convexity` | Y along a line in dose space (concave) vs organ-budget space (convex) | Convexity; nature of solution |
 | F5 `F5_cost` | Runtime and evaluations, SQP vs GA | Computational efficiency |
 | F6 `F6_ga_spread` | Each GA seed's gap to SQP | Consistency; global search |
+
+*AI use:* The team developed the formulation and wrote an implementation spec defining the code's architecture, methods, settings and acceptance tests, and made all key design decisions. Claude Code (Anthropic) was used to write the code from that spec; the team reviewed it and verified the results against the published values.
