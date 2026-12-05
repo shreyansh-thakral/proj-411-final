@@ -25,8 +25,20 @@
 | D4 | Tumour cases | Both. Fast = headline result (has the DP benchmark); slow = contrast |
 | D5 | SQP starts | 5 different schedules (§5.2) |
 | D6 | GA runs | 10 seeds, pop 100, 300 generations (§6) |
-| D7 | Extra check | SQP in u-space (convex reformulation, report App. B) as a third, optional method (§7) |
+| D7 | Extra check | SQP in u-space (convex reformulation, report App. B) as a third, optional method (§7). **Skipped, see D10** |
 | D8 | Scope | No dose caps, no extra organs, no DP reimplementation (§11) |
+
+**Decisions made during implementation (the spec below is updated to match):**
+
+| # | Decision | Choice |
+|---|---|---|
+| D9 | Layout | Code sits at the repository root (no `radiotherapy_opt/` folder). README and this spec live in `docs/` |
+| D10 | u-space SQP | Not built (§7 kept for reference). F4 still shows the u-space convexity curve |
+| D11 | Output folders | Figures and plain-language CSVs go to `summary/` (with the hand-written team guide `report_info.md`). `tables/` holds LaTeX only |
+| D12 | Extra figures | F2 and F3 are produced for both tumours; F6 (GA spread over seeds) added |
+| D13 | GA history hook | Recorded with PyGAD's `on_fitness` hook (plus one final record) instead of `on_generation`: gives exact fitness-call counts and includes generation 0 |
+| D14 | Extra dependency | `jinja2`, needed by pandas `DataFrame.to_latex` |
+| D15 | SQP step size | Recorded as the largest absolute dose change per iteration (∞-norm) |
 
 ---
 
@@ -74,25 +86,26 @@ Note for scipy: SLSQP's inequality form is `g(d) ≥ 0`, so use g(d) = c − Σ 
 ## 3. Module design
 
 ```
-radiotherapy_opt/
-├── README.md              # how to run, what each script produces
-├── requirements.txt       # numpy, scipy>=1.18.1, pygad, matplotlib, pandas, pytest; pinned after §9 step 0
+<repository root>/
+├── docs/
+│   ├── README.md          # how to run, architecture, output → report section map
+│   └── SPEC_radiotherapy_fractionation.md   # this file
+├── requirements.txt       # numpy, scipy>=1.18.1, pygad, matplotlib, pandas, jinja2, pytest; pinned after §9 step 0
 ├── src/
 │   ├── params.py          # Table 1 constants; TumourCase dataclass (slow, fast)
 │   ├── model.py           # weights, lnx_untreated, Y, grad_Y, oar_bed, grad_oar,
 │   │                      # rescale_to_budget (Eq. 14), d_from_u / u_from_d (Eq. 13)
 │   ├── sqp.py             # SLSQP wrapper with iteration history
-│   ├── ga.py              # PyGAD fitness function + GA runner with per-generation history
-│   └── sqp_u.py           # optional u-space SQP (§7)
+│   └── ga.py              # PyGAD fitness function + GA runner with per-generation history
 ├── experiments/
 │   └── run_all.py         # runs everything for both tumours, writes results/
 ├── analysis/
-│   └── make_figures.py    # reads results/, writes figures/ and tables/
+│   └── make_figures.py    # reads results/, writes summary/ and tables/
 ├── tests/
 │   └── test_model.py      # acceptance tests from §4
-├── results/               # JSON/CSV raw outputs (schedules, histories, timings)
-├── figures/               # PNG (slides) + PDF (report)
-└── tables/                # CSV + LaTeX-ready tables
+├── results/               # raw JSON outputs (schedules, histories, timings)
+├── summary/               # figures (PDF for report, PNG for slides), plain-language CSVs, report_info.md
+└── tables/                # LaTeX-ready tables T1–T4
 ```
 
 All model functions take a `TumourCase` plus a NumPy array. Keep them vectorized and short.
@@ -172,7 +185,7 @@ PyGAD is pure Python (dependencies: numpy, cloudpickle), so it installs on Pytho
 - These values are starting settings, not tuned ones. List them in the report's experimental details.
 
 ### 6.3 Record for each run
-- Per generation (via `on_generation` callback): best Y and mean Y of the population (= −fitness), cumulative fitness calls
+- Per generation (via the `on_fitness` callback, see D13): best Y and mean Y of the population (= −fitness), cumulative fitness calls
 - Totals: fitness calls, wall-clock time
 - Final: best d, Y, Σ BED_O, distance to the SQP optimum (max |d_GA − d_SQP| and relative gap in Y)
 
@@ -182,6 +195,8 @@ The GA should come close to the SQP optimum but not match it exactly, because th
 ---
 
 ## 7. Method 3 (optional, do after §5–6 are done): SQP in u-space
+
+**Status: skipped (D10).** Kept for reference.
 
 This checks the report's convexity argument (App. B) numerically.
 - Variables: u_k = BED_O(d_k) ≥ 0. Constraint: Σ u_k ≤ c, which is **linear**.
@@ -194,22 +209,23 @@ This checks the report's convexity argument (App. B) numerically.
 
 ## 8. Required outputs (each mapped to a BME 411 marking criterion)
 
-### Tables (`tables/`, CSV + LaTeX)
+### Tables (LaTeX in `tables/`; plain-language CSV versions in `summary/`)
 | ID | Content | Criterion |
 |---|---|---|
-| T1 | **Headline, per tumour:** Y for 2 Gy standard, DP benchmark (fast only, 25.41), SQP best, GA best / mean ± std over seeds, u-SQP; plus Σ BED_O, min dose, runtime, function evaluations | Validity of results, efficiency |
+| T1 | **Headline, per tumour:** Y for 2 Gy standard, DP benchmark (fast only, 25.41), SQP best, GA best / mean ± std over seeds; plus Σ BED_O, min dose, runtime, function evaluations | Validity of results, efficiency |
 | T2 | **SQP multistart:** start name, initial Y, final Y, iterations, nfev, max dose difference from the best | Effect of initial guess, local vs global |
 | T3 | **GA over seeds:** best/mean/worst final Y, gap to SQP, distance of schedules, runtime | Multimodality, global search |
 | T4 | **Constraint satisfaction:** Σ BED_O − c and min(d) for every reported schedule | Constraint satisfaction |
 
-### Figures (`figures/`, PDF for the report and PNG for slides, readable labels, units on axes)
+### Figures (`summary/`, PDF for the report and PNG for slides, readable labels, units on axes)
 | ID | Content | Criterion |
 |---|---|---|
 | F1 | Dose (Gy) vs day: SQP, GA best, 2 Gy standard. One panel per tumour | Results |
-| F2 | SQP convergence: Y vs iteration for all 5 starts (fast tumour), plus a constraint-value subplot | Convergence, initial guess |
-| F3 | GA convergence: best and mean Y vs generation, median over seeds with min–max band (fast tumour) | Convergence |
+| F2 | SQP convergence: Y vs iteration for all 5 starts, plus a constraint-value subplot (fast and slow tumour) | Convergence, initial guess |
+| F3 | GA convergence: best and mean Y vs generation, median over seeds with min–max band (fast and slow tumour) | Convergence |
 | F4 | Convexity illustration: Y along the straight line between two feasible schedules in d-space (concave curve) vs the same comparison in u-space (convex curve) | Convexity, nature of solution |
 | F5 | Runtime / function evaluations: SQP vs GA (bar chart) | Computational efficiency |
+| F6 | GA spread: each seed's final gap to SQP in Y and in dose (added, D12) | Consistency, global search |
 
 **Flowcharts** for SQP and GA are needed in the report. Make them by hand in the report; they are not produced by code.
 
@@ -222,8 +238,8 @@ This checks the report's convexity argument (App. B) numerically.
 2. `sqp.py`, then run the 5 starts on both tumours and confirm the optimum values from §4.
 3. `ga.py`, then a quick run (1 seed, 50 generations) to check it works, then the full 10 seeds.
 4. `run_all.py` writes everything to `results/`.
-5. `make_figures.py` produces T1–T4 and F1–F5.
-6. (Optional) `sqp_u.py`, then add its column to T1 and the u-space curve to F4.
+5. `make_figures.py` produces T1–T4 and F1–F6.
+6. ~~(Optional) `sqp_u.py`, then add its column to T1~~ (skipped, D10). The u-space curve is in F4.
 7. README: setup, single run command, expected runtime, mapping of each output to report section.
 
 **Done when:** `pytest` passes, `python experiments/run_all.py && python analysis/make_figures.py` regenerates every table and figure from scratch, and the numbers in T1 match §4.

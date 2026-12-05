@@ -1,6 +1,6 @@
 # Radiotherapy Fractionation Optimization (SYDE/BME 411 Final Project)
 
-Chooses 30 daily radiation doses that minimize surviving tumour cells (report Eq. 7) under an organ-at-risk BED budget (Eq. 8). It solves the problem with **SQP** (SciPy SLSQP, 5 starts) and a **GA** (PyGAD, 10 seeds) for a fast-growing and a slow-growing tumour, then builds the report's tables and figures. This `docs/` folder also holds the [report](SYDE_411_Final_Project_Preimplementation.pdf) and the [implementation spec](SPEC_radiotherapy_fractionation.md).
+Chooses 30 daily radiation doses that minimize surviving tumour cells (report Eq. 7) under an organ-at-risk BED budget (Eq. 8). It solves the problem with **SQP** (SciPy SLSQP, 5 starts) and a **GA** (PyGAD, 10 seeds) for a fast-growing and a slow-growing tumour, then builds the report's tables and figures. Design decisions and the reasons for them are in the [implementation spec](SPEC_radiotherapy_fractionation.md) (decision log, §1).
 
 ## Run
 
@@ -29,8 +29,18 @@ pytest && python experiments/run_all.py && python analysis/make_figures.py   # ~
 
 ## Outputs
 
-| Output | Content |
-|---|---|
-| `summary/F1`–`F6` (PDF + PNG) | Schedules, SQP convergence (fast + slow), GA convergence (fast + slow), convexity (d- vs u-space), cost, GA spread over seeds |
-| `summary/1`–`5_*.csv` | Headline results, daily doses, SQP starts, GA runs, safety check (plain column names) |
-| `tables/T1`–`T4.tex` | Headline, SQP multistart, GA over seeds, constraint satisfaction (LaTeX) |
+Figures (PDF + PNG) and readable CSVs are in `summary/`; LaTeX tables are in `tables/`.
+
+| Output | Content | Report section / marking criterion |
+|---|---|---|
+| T1 `T1_headline.tex`, `1_headline_results.csv` | Y per method (standard, DP benchmark, SQP, GA), organ BED, doses, runtime, evaluations | Results: validity, efficiency |
+| T2 `T2_sqp_multistart.tex`, `3_sqp_starting_schedules.csv` | SQP from each of the 5 starts | Effect of initial guess; local vs global |
+| T3 `T3_ga_seeds.tex`, `4_ga_runs.csv` | GA over 10 seeds: best/mean/worst Y, gap to SQP | Multimodality; global search |
+| T4 `T4_constraints.tex`, `5_safety_check.csv` | Organ budget and min dose for every schedule | Constraint satisfaction |
+| `2_daily_doses.csv` | Dose on each day for each optimal schedule | Results (appendix) |
+| F1 `F1_schedules` | Optimal doses vs day, both tumours | Results |
+| F2 `F2_sqp_convergence_{fast,slow}` | SQP Y and constraint value per iteration, 5 starts | Convergence; initial guess |
+| F3 `F3_ga_convergence_{fast,slow}` | GA best/mean Y per generation over 10 seeds | Convergence |
+| F4 `F4_convexity` | Y along a line in dose space (concave) vs organ-budget space (convex) | Convexity; nature of solution |
+| F5 `F5_cost` | Runtime and evaluations, SQP vs GA | Computational efficiency |
+| F6 `F6_ga_spread` | Each GA seed's gap to SQP | Consistency; global search |
