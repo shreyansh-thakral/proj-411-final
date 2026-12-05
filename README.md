@@ -8,10 +8,10 @@ Chooses 30 daily radiation doses that minimize surviving tumour cells (report Eq
 
 ```bash
 pip install -r requirements.txt      # Python 3.15.2; numpy, scipy, pygad
-python run_all.py                    # ~25 s; writes results/fast.json and results/slow.json
+python run_all.py                    # ~25 s; regenerates results/fast.json and results/slow.json
 ```
 
-Results are deterministic: SQP starts use seed 0, and the GA runs use seeds 0–9.
+The `results/` folder already contains the output of this command, so the results can be inspected without running anything. Results are deterministic (SQP starts use seed 0, GA runs use seeds 0–9), so rerunning reproduces the same values; only the recorded runtimes change.
 
 ## Code
 
