@@ -9,7 +9,7 @@ from .params import N, TumourCase
 
 
 def make_starts():
-    """Five very different starting schedules (spec 5.2), each rescaled to use budget c."""
+    """Five very different starting schedules (report Sec. 4.1), each rescaled to use budget c."""
     rng = np.random.default_rng(0)
     k = np.arange(N)
     spike = np.full(N, 0.01)

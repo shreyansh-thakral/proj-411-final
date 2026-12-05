@@ -1,6 +1,6 @@
 """Run every experiment for both tumours and write raw results to results/.
 
-Usage (from the repo root):  python experiments/run_all.py
+Usage:  python run_all.py
 Deterministic: SQP starts use seed 0, GA runs use seeds 0-9.
 """
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from src import model                      # noqa: E402
@@ -20,7 +20,7 @@ from src.ga import run_ga                  # noqa: E402
 
 GA_SEEDS = range(10)
 GA_GENERATIONS = 300
-GA_GAP_LIMIT = 0.5   # spec 6.4: stop and report if best GA is this far above SQP
+GA_GAP_LIMIT = 0.5   # warn if the best GA run is this far above SQP in Y
 
 
 def main():
@@ -51,7 +51,7 @@ def main():
         best_gap = min(r["gap_Y"] for r in ga_runs)
         if best_gap > GA_GAP_LIMIT:
             print(f"WARNING [{case.name}]: best GA gap {best_gap:.3f} > {GA_GAP_LIMIT}. "
-                  "Spec 6.4 says stop and check with the team before changing anything.")
+                  "Check the GA settings before using these results.")
 
         std = np.full(N, 2.0)
         summary = {

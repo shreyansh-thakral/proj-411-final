@@ -12,7 +12,7 @@ import pygad
 from . import model
 from .params import N, TumourCase
 
-# Spec 6.2 settings (starting values, not tuned). Verified against PyGAD 3.9.2:
+# GA settings (report Sec. 4.2; starting values, not tuned). Verified against PyGAD 3.9.2:
 # random mutation with mutation_by_replacement=False ADDS U(-0.1, 0.1) to 3 of 30 genes.
 GA_SETTINGS = dict(
     sol_per_pop=100,
