@@ -5,7 +5,7 @@ import numpy as np
 from scipy.optimize import minimize
 
 from . import model
-from .params import N, TumourCase
+from .params import N, D_MAX, TumourCase
 
 
 def make_starts():
@@ -19,9 +19,9 @@ def make_starts():
         "rising": 1.0 + k,                     # linear, low -> high
         "falling": float(N) - k,               # linear, high -> low
         "random": rng.uniform(0.0, 1.0, N),    # seed 0
-        "spike": spike,                        # nearly all dose on day 15
+        "spike": spike,                        # dose concentrated on day 16 (capped at D_MAX)
     }
-    return {name: model.rescale_to_budget(s) for name, s in shapes.items()}
+    return {name: model.rescale_capped(s) for name, s in shapes.items()}
 
 
 def run_sqp(case: TumourCase, d0, name=""):
@@ -39,7 +39,7 @@ def run_sqp(case: TumourCase, d0, name=""):
     t0 = time.perf_counter()
     res = minimize(
         model.Y, d0, args=(case,), jac=model.grad_Y, method="SLSQP",
-        bounds=[(0.0, None)] * N,
+        bounds=[(0.0, D_MAX)] * N,
         constraints=[{"type": "ineq", "fun": model.constraint_g, "jac": model.grad_constraint_g}],
         options={"ftol": 1e-12, "maxiter": 500},
         callback=callback,

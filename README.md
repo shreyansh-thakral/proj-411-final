@@ -1,6 +1,6 @@
 # Radiotherapy Fractionation Optimization (BME 411 Final Project)
 
-Chooses 30 daily radiation doses that minimize surviving tumour cells (report Eq. 7) under an organ-at-risk BED limit (Eq. 8). The problem is solved with two methods for a fast-growing and a slow-growing tumour:
+Chooses 30 daily radiation doses that minimize surviving tumour cells (report Eq. 7) under an organ-at-risk BED limit (Eq. 8) and a daily dose limit of 0–6 Gy (Eq. 9). The problem is solved with two methods for a fast-growing and a slow-growing tumour:
 - **SQP:** SciPy SLSQP with analytic gradients, from 5 different starting schedules.
 - **GA:** PyGAD, 10 runs with different random seeds.
 
@@ -17,8 +17,8 @@ The `results/` folder already contains the output of this command, so the result
 
 | File | Purpose | Key functions |
 |---|---|---|
-| `src/params.py` | Report Table 1 parameters and the two tumour cases | `TumourCase`, `FAST`, `SLOW` |
-| `src/model.py` | The model (report Eqs. 3–14) | `Y` (objective), `grad_Y`, `oar_bed` (constraint), `grad_oar`, `rescale_to_budget` (Eq. 14), `u_from_d` / `d_from_u` (Eq. 13) |
+| `src/params.py` | Report Table 1 parameters, the 6 Gy daily dose limit and the two tumour cases | `TumourCase`, `FAST`, `SLOW`, `D_MAX` |
+| `src/model.py` | The model (report Eqs. 3–14) | `Y` (objective), `grad_Y`, `oar_bed` (constraint), `grad_oar`, `rescale_to_budget` (Eq. 14), `rescale_capped` (Eq. 14 with the 6 Gy cap), `u_from_d` / `d_from_u` (Eq. 13) |
 | `src/sqp.py` | Method 1: SLSQP, recording each iteration | `make_starts`, `run_sqp` |
 | `src/ga.py` | Method 2: GA over the schedule shape; each candidate is rescaled to the organ limit, and fitness = −Y | `GA_SETTINGS`, `run_ga` |
 | `run_all.py` | Runs SQP (5 starts) and GA (10 seeds) for both tumours and saves the results | `main` |
