@@ -1,10 +1,10 @@
 Tumour,Method,Score Y (lower = fewer surviving tumour cells),Improvement over standard schedule,Organ budget used (Gy; limit 61.6),Smallest daily dose (Gy),Largest daily dose (Gy),Time per run (s),Model evaluations per run
 Fast-growing,Standard 2 Gy every day,26.0294,0.0,61.6,2.0,2.0,,
 Fast-growing,Dynamic programming (published paper),25.41,0.6194,,,,,
-Fast-growing,SQP (best of 5 starting schedules),25.411,0.6184,61.6,1.117,3.03,0.0019,26.0
-Fast-growing,GA (best of 10 runs),25.4132,0.6162,61.6,1.077,2.985,1.1325,29500.0
+Fast-growing,SQP (best of 5 starting schedules),25.411,0.6184,61.6,1.117,3.03,0.0055,30.0
+Fast-growing,GA (best of 10 runs),25.4132,0.6162,61.6,1.077,2.985,1.2955,29500.0
 Fast-growing,GA (average of 10 runs),25.4136,0.6158,,,,,
 Slow-growing,Standard 2 Gy every day,-18.9844,0.0,61.6,2.0,2.0,,
-Slow-growing,SQP (best of 5 starting schedules),-18.9998,0.0154,61.6,1.856,2.147,0.0015,22.0
-Slow-growing,GA (best of 10 runs),-18.998,0.0136,61.6,1.884,2.204,1.13,29500.0
+Slow-growing,SQP (best of 5 starting schedules),-18.9998,0.0154,61.6,1.856,2.147,0.0032,22.0
+Slow-growing,GA (best of 10 runs),-18.998,0.0136,61.6,1.884,2.204,1.2968,29500.0
 Slow-growing,GA (average of 10 runs),-18.9969,0.0125,,,,,

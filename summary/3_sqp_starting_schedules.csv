@@ -1,11 +1,11 @@
 Tumour,Starting schedule,Starting score Y,Final score Y,Iterations,Model evaluations,Largest dose difference from best answer (Gy),Finished normally?,Solver message
-Fast-growing,flat,26.0294,25.41102,24,25,1e-06,Yes,Optimization terminated successfully
-Fast-growing,rising,25.8942,25.41102,28,28,1e-06,Yes,Optimization terminated successfully
-Fast-growing,falling,30.3201,25.41102,31,33,2e-06,Yes,Optimization terminated successfully
-Fast-growing,random,27.9908,25.41102,21,22,6e-06,Yes,Optimization terminated successfully
-Fast-growing,spike,45.8928,25.41102,27,23,0.0,Yes,Optimization terminated successfully
-Slow-growing,flat,-18.9844,-18.99979,14,10,1e-06,Stopped early (see note),Positive directional derivative for linesearch
-Slow-growing,rising,-17.094,-18.99979,20,40,1e-06,Yes,Optimization terminated successfully
-Slow-growing,falling,-16.3701,-18.99979,19,15,0.0,Stopped early (see note),Positive directional derivative for linesearch
-Slow-growing,random,-16.5375,-18.99979,21,18,1e-06,Yes,Optimization terminated successfully
-Slow-growing,spike,2.564,-18.99979,21,25,2e-06,Yes,Optimization terminated successfully
+Fast-growing,flat,26.0294,25.41102,31,47,1e-06,Yes,Optimization terminated successfully
+Fast-growing,rising,25.8942,25.41102,20,21,3e-06,Yes,Optimization terminated successfully
+Fast-growing,falling,30.3201,25.41102,31,32,1e-06,Yes,Optimization terminated successfully
+Fast-growing,random,27.9908,25.41102,29,25,1e-06,Yes,Optimization terminated successfully
+Fast-growing,spike,27.1035,25.41102,27,23,0.0,Yes,Optimization terminated successfully
+Slow-growing,flat,-18.9844,-18.99979,15,33,1e-06,Yes,Optimization terminated successfully
+Slow-growing,rising,-17.094,-18.99979,21,19,2e-06,Yes,Optimization terminated successfully
+Slow-growing,falling,-16.3701,-18.99979,19,29,1e-06,Yes,Optimization terminated successfully
+Slow-growing,random,-16.5375,-18.99979,19,15,1e-06,Yes,Optimization terminated successfully
+Slow-growing,spike,-17.8132,-18.99979,19,15,0.0,Stopped early (see note),Positive directional derivative for linesearch

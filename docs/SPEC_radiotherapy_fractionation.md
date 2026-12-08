@@ -26,7 +26,7 @@
 | D5 | SQP starts | 5 different schedules (§5.2) |
 | D6 | GA runs | 10 seeds, pop 100, 300 generations (§6) |
 | D7 | Extra check | SQP in u-space (convex reformulation, report App. B) as a third, optional method (§7). **Skipped, see D10** |
-| D8 | Scope | No dose caps, no extra organs, no DP reimplementation (§11) |
+| D8 | Scope | No extra organs, no DP reimplementation (§11). Daily dose cap added later, see D16 |
 
 **Decisions made during implementation (the spec below is updated to match):**
 
@@ -39,6 +39,7 @@
 | D13 | GA history hook | Recorded with PyGAD's `on_fitness` hook (plus one final record) instead of `on_generation`: gives exact fitness-call counts and includes generation 0 |
 | D14 | Extra dependency | `jinja2`, needed by pandas `DataFrame.to_latex` |
 | D15 | SQP step size | Recorded as the largest absolute dose change per iteration (∞-norm) |
+| D16 | Daily dose limit | The report update changed Eq. 9 to 0 ≤ d_k ≤ 6 Gy (`D_MAX`). SQP uses bounds (0, 6). Starting schedules and GA candidates use `rescale_capped`: Eq. 14, with any day above 6 Gy set to 6 and the leftover budget spread over the other days. Results unchanged (optimum peaks at 3.03 Gy) |
 
 ---
 
@@ -73,7 +74,7 @@ Y(d) = ln x(N−1) / α_T − Σ_k w_k BED_T(d_k)
 
 **Constraints:**
 - (Eq. 8) Σ_k BED_O(d_k) ≤ c
-- (Eq. 9) d_k ≥ 0
+- (Eq. 9) 0 ≤ d_k ≤ 6 Gy (daily dose limit, D16)
 
 **Gradients (Eq. 11):**
 - ∂Y/∂d_k = −w_k (1 + 2d_k/[α/β]_T)
@@ -145,7 +146,7 @@ Every start is rescaled to use exactly the budget c (Eq. 14), so all starts are 
 2. `rising`: linear shape, low to high
 3. `falling`: linear shape, high to low
 4. `random`: uniform random shape, seed 0
-5. `spike`: almost all dose on one middle day (for example day 15 = 1, others = 0.01)
+5. `spike`: dose concentrated on one middle day (shape: day index 15 = 1, others = 0.01). With the 6 Gy cap this becomes 6 Gy on that day and about 1.79 Gy on every other day (D16)
 
 ### 5.3 Record for each run
 - Per iteration (via `callback`): Y, Σ BED_O − c (constraint value), ‖d_{k+1} − d_k‖
@@ -259,7 +260,7 @@ This checks the report's convexity argument (App. B) numerically.
 
 ## 11. Out of scope
 
-- Daily dose caps or other clinical constraints not in the report
+- Clinical constraints not in the report (the 6 Gy daily cap is in the report; see D16)
 - Additional organs-at-risk (the report mentions this only as an advantage of SQP)
 - Reimplementing the paper's dynamic programming; use its published Y = 25.41 as the benchmark
 - Changing any parameter values or the objective

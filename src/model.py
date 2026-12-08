@@ -5,7 +5,7 @@ a ``TumourCase``. Everything is vectorized NumPy.
 """
 import numpy as np
 
-from .params import N, AB_T, AB_O, ALPHA_T, GAMMA, C, X_INF, TumourCase
+from .params import N, AB_T, AB_O, ALPHA_T, GAMMA, C, D_MAX, X_INF, TumourCase
 
 
 # ---------------------------------------------------------------- BED (Eqs. 3-4)
@@ -63,8 +63,8 @@ def grad_constraint_g(d):
 
 
 # ---------------------------------------------------------------- rescaling (Eq. 14)
-def rescale_to_budget(s):
-    """Scale shape s >= 0 to d = t s with sum BED_O(d) = c exactly (Eq. 14).
+def rescale_to_budget(s, budget=C):
+    """Scale shape s >= 0 to d = t s with sum BED_O(d) = budget exactly (Eq. 14).
 
     Returns the zero schedule when s is all zeros (B = 0, no valid t).
     """
@@ -75,8 +75,29 @@ def rescale_to_budget(s):
         return np.zeros_like(s)
     # Numerically stable positive root of A t^2 + B t - c = 0:
     # t = (-B + sqrt(B^2 + 4Ac)) / (2A) = 2c / (B + sqrt(B^2 + 4Ac)).
-    t = 2.0 * C / (B + np.sqrt(B**2 + 4.0 * A * C))
+    t = 2.0 * budget / (B + np.sqrt(B**2 + 4.0 * A * budget))
     return t * s
+
+
+def rescale_capped(s):
+    """Rescale shape s >= 0 to use budget c exactly while respecting d_k <= D_MAX.
+
+    Days that Eq. 14 would push above D_MAX are set to D_MAX, and the rest of the
+    shape is rescaled to the remaining budget, repeating until no day exceeds the cap.
+    Identical to rescale_to_budget whenever no day exceeds D_MAX. The result is
+    always feasible; it uses less than c only if s has too few non-zero days to
+    hold the whole budget at <= D_MAX each (about 6 days or fewer).
+    """
+    s = np.asarray(s, dtype=float)
+    capped = np.zeros(s.shape, dtype=bool)
+    while True:
+        d = np.where(capped, D_MAX, 0.0)
+        free = np.where(capped, 0.0, s)
+        d += rescale_to_budget(free, C - oar_bed(d))
+        over = d > D_MAX
+        if not over.any():
+            return d
+        capped |= over
 
 
 # ---------------------------------------------------------------- u-space (Eqs. 12-13)

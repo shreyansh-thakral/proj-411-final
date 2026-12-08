@@ -16,7 +16,7 @@ This guide is for writing the second half of the report. Everything it refers to
 | `2_daily_doses.csv` | The dose on each of the 30 days for each schedule | Appendix, or for anyone who wants exact doses |
 | `3_sqp_starting_schedules.csv` | Results of SQP from each of the 5 starting schedules | Effect of starting guess |
 | `4_ga_runs.csv` | Results of each of the 10 GA runs | GA consistency |
-| `5_safety_check.csv` | Confirms every schedule stays within the organ limit with no negative doses | Constraint satisfaction |
+| `5_safety_check.csv` | Confirms every schedule stays within the organ limit, with every daily dose between 0 and 6 Gy | Constraint satisfaction |
 
 - Use the **PDF** versions of the figures in the report (they stay sharp when zoomed). Use the **PNG** versions on slides.
 - LaTeX versions of the tables are ready to paste from the `tables` folder next to this one.
@@ -44,8 +44,8 @@ This guide is for writing the second half of the report. Everything it refers to
     - rising (low to high)
     - falling (high to low)
     - random
-    - spike (almost all dose on one day)
-  - Each starting schedule was first scaled to use exactly the full organ budget, so every start was safe.
+    - spike (the maximum allowed 6 Gy on one day, the rest spread evenly)
+  - Each starting schedule was first scaled to use exactly the full organ budget, with no day above 6 Gy, so every start was safe.
 - **GA setup** (state these as settings chosen at the start, **not tuned**):
   - Population of 100 schedules, 300 generations, 50 parents chosen per generation
   - Parent selection: tournament of 3 (pick 3 at random, keep the best)
@@ -55,6 +55,7 @@ This guide is for writing the second half of the report. Everything it refers to
   - 10 independent runs with different random seeds
 - **GA constraint handling** (as described in §4.2):
   - The GA searches over the *shape* of the schedule, and each candidate is scaled to use exactly the organ budget (Eq. 14).
+  - If scaling would push any day above the 6 Gy daily limit, that day is set to 6 Gy and the leftover budget is spread over the other days. In practice this never happened: no GA candidate went above 5.1 Gy.
   - Any negative value from mutation is set to zero first.
   - The library looks for the *highest* value, so the GA maximizes −Y, which is the same as minimizing Y.
 - Include the **SQP and GA flowcharts** here.
@@ -75,21 +76,22 @@ This guide is for writing the second half of the report. Everything it refers to
   - **Slow tumour:** almost flat, **1.86 → 2.15 Gy**.
 - **Organ limit:**
   - Every optimized schedule uses the organ budget **exactly** (61.6 Gy), as the report predicted (Lemma 5).
-  - `5_safety_check.csv` confirms all 32 reported schedules are within the limit with no negative doses.
+  - `5_safety_check.csv` confirms all 32 reported schedules are within the organ limit and keep every daily dose between 0 and 6 Gy.
+- **Daily dose limit (Eq. 9, 0–6 Gy):** never reached at the optimum. The largest optimal dose is 3.03 Gy (fast tumour), so the limit is satisfied with a wide margin and does not change the answer.
 
 ### 3. Convergence and effect of the starting guess (SQP)
 
 - Use **F2** (fast in the main text; slow in the appendix or as a second panel) and `3_sqp_starting_schedules.csv`.
 - **All 5 starting schedules reach the same answer** for both tumours.
-  - The final schedules differ by at most **0.000006 Gy** per day.
-  - This holds even from the spike start, which begins far from the optimum (Y = 45.9).
-  - So the starting guess changes **how many steps** it takes (14–31 iterations), **not the answer**.
+  - The final schedules differ by at most **0.000003 Gy** per day.
+  - This holds even from the spike start, which begins with 6 Gy on a single day, far from the optimal shape.
+  - So the starting guess changes **how many steps** it takes (15–31 iterations), **not the answer**.
 - **Why the curves dip below the optimum early on:**
   - In the first few steps, SQP briefly goes *over* the organ limit; the lower panel of F2 shows this.
   - Going over the limit allows a lower Y, so the curve dips.
   - This is normal: SQP does not have to stay within the limit while searching. Every run ends exactly on the limit.
-- **Two slow-tumour runs** (flat and falling starts) end with the solver message "stopped early".
-  - They reached the same optimum as the others.
+- **One slow-tumour run** (spike start) ends with the solver message "stopped early".
+  - It reached the same optimum as the others.
   - The solver stopped because it could not improve further at the very strict accuracy setting used.
   - Worth one sentence so a reader of the table is not confused.
 
@@ -122,9 +124,10 @@ This guide is for writing the second half of the report. Everything it refers to
 
 - Use **F5**.
 - **SQP:**
-  - About **0.002 seconds** and **~25 calculations** of the objective per run
+  - A few **milliseconds** and **~20–30 calculations** of the objective per run
 - **GA:**
-  - About **1.1 seconds** and **29,500 calculations** per run, roughly **1,000× more calculations** and **500–1,000× slower**
+  - About **1.1–1.3 seconds** and **29,500 calculations** per run, roughly **1,000× more calculations** and **a few hundred times slower**
+  - Exact runtimes vary slightly from run to run and computer to computer; the calculation counts do not.
   - Calculation count: 100 schedules in the first generation, then 98 new ones per generation. The 2 kept best ones are not recalculated.
 - Both are fast at this problem size. However, SQP's cost grows much more slowly, and adding another organ limit is just one more constraint for SQP (report §4.1).
 
@@ -136,12 +139,13 @@ This guide is for writing the second half of the report. Everything it refers to
   - For **fast-growing tumours**, gradually increasing doses beat the standard schedule (about 17% fewer surviving cells).
   - For **slow-growing tumours**, the standard 2 Gy schedule is already close to optimal.
 - **Limitations to mention:**
-  - The model is simplified: one organ at risk, constant biological parameters, no limit on the dose for a single day, and negative Y for the slow tumour.
+  - The model is simplified: one organ at risk, constant biological parameters, and negative Y for the slow tumour.
+  - The 6 Gy daily limit is never active at the optimum, so the results do not show how the methods behave when it binds.
   - The GA settings were not tuned.
   - The comparison with dynamic programming uses the paper's published number; we did not re-run it.
 - **Possible future work:**
   - More organs at risk
-  - Daily dose limits
+  - Tighter daily dose limits (e.g. clinical caps that would actually bind)
   - A GA with blending crossover or tuned settings
 
 ### 8. Before submitting

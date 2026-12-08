@@ -1,6 +1,6 @@
 # Radiotherapy Fractionation Optimization (SYDE/BME 411 Final Project)
 
-Chooses 30 daily radiation doses that minimize surviving tumour cells (report Eq. 7) under an organ-at-risk BED budget (Eq. 8). It solves the problem with **SQP** (SciPy SLSQP, 5 starts) and a **GA** (PyGAD, 10 seeds) for a fast-growing and a slow-growing tumour, then builds the report's tables and figures. Design decisions and the reasons for them are in the [implementation spec](SPEC_radiotherapy_fractionation.md) (decision log, §1).
+Chooses 30 daily radiation doses that minimize surviving tumour cells (report Eq. 7) under an organ-at-risk BED budget (Eq. 8) and a daily dose limit of 0–6 Gy (Eq. 9). It solves the problem with **SQP** (SciPy SLSQP, 5 starts) and a **GA** (PyGAD, 10 seeds) for a fast-growing and a slow-growing tumour, then builds the report's tables and figures. Design decisions and the reasons for them are in the [implementation spec](SPEC_radiotherapy_fractionation.md) (decision log, §1).
 
 ## Run
 
@@ -19,8 +19,8 @@ pytest && python experiments/run_all.py && python analysis/make_figures.py   # ~
 
 | File | Purpose | Key functions / objects |
 |---|---|---|
-| `src/params.py` | Table 1 constants and the two tumour cases | `N, AB_T, AB_O, ALPHA_T, GAMMA, C, X_INF`, `TumourCase`, `FAST`, `SLOW`, `CASES` |
-| `src/model.py` | The optimization model (Eqs. 3–14), vectorized | `bed_tumour`, `bed_oar`, `weights`, `lnx_untreated`, `Y`, `grad_Y`, `oar_bed`, `grad_oar`, `constraint_g`, `grad_constraint_g`, `rescale_to_budget` (Eq. 14), `u_from_d` / `d_from_u` (Eq. 13), `Y_u` |
+| `src/params.py` | Table 1 constants, the 6 Gy daily dose limit and the two tumour cases | `N, AB_T, AB_O, ALPHA_T, GAMMA, C, D_MAX, X_INF`, `TumourCase`, `FAST`, `SLOW`, `CASES` |
+| `src/model.py` | The optimization model (Eqs. 3–14), vectorized | `bed_tumour`, `bed_oar`, `weights`, `lnx_untreated`, `Y`, `grad_Y`, `oar_bed`, `grad_oar`, `constraint_g`, `grad_constraint_g`, `rescale_to_budget` (Eq. 14), `rescale_capped` (Eq. 14 with the 6 Gy cap), `u_from_d` / `d_from_u` (Eq. 13), `Y_u` |
 | `src/sqp.py` | Method 1: SLSQP with analytic gradients and iteration history | `make_starts` (flat, rising, falling, random, spike; all rescaled to budget), `run_sqp` |
 | `src/ga.py` | Method 2: PyGAD over the schedule *shape*, rescaled to the budget, with fitness = −Y | `GA_SETTINGS`, `shape_to_dose`, `run_ga` |
 | `experiments/run_all.py` | Runs SQP × 5 starts and GA × 10 seeds for both tumours, and warns if the GA gap is above 0.5 | `main` |

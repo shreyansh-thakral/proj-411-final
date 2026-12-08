@@ -8,6 +8,7 @@ AB_O = 3.0        # organ-at-risk alpha/beta ratio [Gy]
 ALPHA_T = 0.3     # tumour linear kill parameter [1/Gy]
 GAMMA = 0.7       # fraction of the dose reaching the organ-at-risk
 C = 61.6          # organ-at-risk BED limit [Gy]
+D_MAX = 6.0       # daily dose limit [Gy] (report Eq. 9: 0 <= d_k <= D_MAX)
 X_INF = 5e12      # Gompertz carrying capacity [cells]
 
 

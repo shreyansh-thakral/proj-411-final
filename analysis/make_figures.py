@@ -18,7 +18,7 @@ import pandas as pd               # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src import model                        # noqa: E402
-from src.params import FAST, C, N            # noqa: E402
+from src.params import FAST, C, D_MAX, N     # noqa: E402
 from src.sqp import make_starts              # noqa: E402
 
 RES, FIG, TAB = ROOT / "results", ROOT / "summary", ROOT / "tables"
@@ -131,13 +131,17 @@ def table_T4(R):
     """Constraint satisfaction for every reported schedule."""
     rows = []
     for c, r in R.items():
-        rows.append([c, "Standard 2 Gy x 30", r["standard"]["oar_bed"] - C, r["standard"]["min_d"]])
-        rows += [[c, f"SQP, start {x['start']}", x["oar_bed"] - C, x["min_d"]] for x in r["sqp"]]
-        rows += [[c, f"GA, run {x['seed'] + 1}", x["oar_bed"] - C, x["min_d"]] for x in r["ga"]]
-    df = pd.DataFrame(rows, columns=["Tumour", "Schedule", "Sum BED_O - c (Gy)", "Min dose (Gy)"])
+        st = r["standard"]
+        rows.append([c, "Standard 2 Gy x 30", st["oar_bed"] - C, st["min_d"], max(st["d"])])
+        rows += [[c, f"SQP, start {x['start']}", x["oar_bed"] - C, x["min_d"], max(x["d"])]
+                 for x in r["sqp"]]
+        rows += [[c, f"GA, run {x['seed'] + 1}", x["oar_bed"] - C, x["min_d"], max(x["d"])]
+                 for x in r["ga"]]
+    df = pd.DataFrame(rows, columns=["Tumour", "Schedule", "Sum BED_O - c (Gy)", "Min dose (Gy)",
+                                     "Max dose (Gy)"])
     df["Sum BED_O - c (Gy)"] = df["Sum BED_O - c (Gy)"].map(lambda v: f"{v:.1e}")
     save_table(df, "T4_constraints", "Constraint satisfaction for every reported schedule "
-               "(feasible: Sum BED_O - c <= 0 and min dose >= 0).")
+               f"(feasible: Sum BED_O - c <= 0 and 0 <= dose <= {D_MAX:g} Gy every day).")
     return df
 
 
@@ -287,8 +291,9 @@ def write_summary_csvs(R):
         d = np.asarray(d)
         used = model.oar_bed(d)
         check_rows.append([c, name, round(used, 6), C, round(max(used - C, 0.0), 9),
-                           round(d.min(), 4),
-                           "Yes" if used - C <= TOL and d.min() >= 0 else "NO"])
+                           round(d.min(), 4), round(d.max(), 4), D_MAX,
+                           "Yes" if used - C <= TOL and d.min() >= 0 and d.max() <= D_MAX + TOL
+                           else "NO"])
 
     for c, r in R.items():
         T = f"{c.capitalize()}-growing"
@@ -350,7 +355,8 @@ def write_summary_csvs(R):
                  ).to_csv(FIG / "4_ga_runs.csv", index=False)
     pd.DataFrame(check_rows, columns=[
         "Tumour", "Schedule", "Organ budget used (Gy)", "Limit (Gy)", "Over the limit by (Gy)",
-        "Smallest daily dose (Gy)", "Safe? (within limit, no negative doses)"]
+        "Smallest daily dose (Gy)", "Largest daily dose (Gy)", "Daily dose limit (Gy)",
+        "Safe? (organ limit met, every daily dose between 0 and 6 Gy)"]
                  ).to_csv(FIG / "5_safety_check.csv", index=False)
 
 

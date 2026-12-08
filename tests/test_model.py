@@ -82,3 +82,52 @@ def test_sqp_optimum(case, Y_star, d_first, d_last):
 def test_starts_are_feasible():
     for name, d0 in make_starts().items():
         assert model.oar_bed(d0) == pytest.approx(C, abs=1e-9), name
+
+
+# ---------------------------------------------------------------- daily dose limit (Eq. 9: 0 <= d_k <= 6)
+from src.params import D_MAX       # noqa: E402
+from src.ga import shape_to_dose   # noqa: E402
+
+
+def test_capped_equals_eq14_when_cap_not_reached():
+    for _ in range(50):
+        s = rng.uniform(0.5, 1.0, N)                 # even shapes never reach 6 Gy
+        assert np.array_equal(model.rescale_capped(s), model.rescale_to_budget(s))
+
+
+def test_capped_feasible_for_spiky_shapes():
+    for _ in range(200):
+        s = rng.uniform(0, 1, N) ** rng.uniform(1, 12)
+        s[rng.integers(N)] += rng.uniform(0, 50)
+        d = model.rescale_capped(s)
+        assert model.oar_bed(d) == pytest.approx(C, abs=1e-9)
+        assert d.min() >= 0 and d.max() <= D_MAX + 1e-12
+
+
+def test_capped_with_too_few_days_stays_feasible():
+    s = np.zeros(N); s[[3, 9]] = 1.0                 # 2 days cannot hold the whole budget
+    d = model.rescale_capped(s)
+    assert d[3] == d[9] == D_MAX and np.count_nonzero(d) == 2
+    assert model.oar_bed(d) < C
+
+
+def test_starts_within_daily_limit():
+    starts = make_starts()
+    for name, d0 in starts.items():
+        assert d0.max() <= D_MAX + 1e-12, name
+    assert starts["spike"][15] == pytest.approx(D_MAX, abs=1e-12)
+    assert np.allclose(np.delete(starts["spike"], 15), 1.790, atol=1e-3)
+
+
+@pytest.mark.parametrize("case", [FAST, SLOW])
+def test_sqp_within_daily_limit_from_every_start(case):
+    for name, d0 in make_starts().items():
+        d = np.array(run_sqp(case, d0, name)["d"])
+        assert d.min() >= -1e-12 and d.max() <= D_MAX + 1e-12, name
+
+
+def test_ga_doses_capped():
+    s = np.full(N, 0.01); s[0] = 5.0
+    d = shape_to_dose(s)
+    assert d.max() <= D_MAX + 1e-12
+    assert model.oar_bed(d) == pytest.approx(C, abs=1e-9)

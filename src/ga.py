@@ -1,8 +1,9 @@
 """Method 2: Genetic algorithm (PyGAD) over the schedule *shape* s (report Sec. 4.2).
 
 Each individual s (30 genes) is mapped to a feasible schedule d = t s that uses
-exactly the organ-at-risk budget c (Eq. 14), so no constraints or penalties are
-given to PyGAD. Fitness = -Y(d) because PyGAD maximizes.
+exactly the organ-at-risk budget c (Eq. 14) with every daily dose <= D_MAX
+(model.rescale_capped), so no constraints or penalties are given to PyGAD.
+Fitness = -Y(d) because PyGAD maximizes.
 """
 import time
 
@@ -32,8 +33,9 @@ GA_SETTINGS = dict(
 
 
 def shape_to_dose(s):
-    """Clip negative genes to 0, then rescale to the budget (zero shape -> zero dose)."""
-    return model.rescale_to_budget(np.maximum(np.asarray(s, dtype=float), 0.0))
+    """Clip negative genes to 0, then rescale to the budget with the daily cap
+    (zero shape -> zero dose)."""
+    return model.rescale_capped(np.maximum(np.asarray(s, dtype=float), 0.0))
 
 
 def run_ga(case: TumourCase, seed: int, num_generations: int = 300):
